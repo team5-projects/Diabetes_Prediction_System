@@ -1,103 +1,93 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-<title>Diabetes Prediction</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-<div class="sidebar">
-
-<h2>Menu</h2>
-
-<a href="/">Diabetes Predictor</a>
-<a href="/history">Prediction History</a>
-<a href="/about">About the System</a>
-
-</div>
-
-
-<div class="main">
-
-<div class="container">
-
-<h1>Diabetes Prediction System</h1>
-
-<form method="POST">
-
-<div class="row">
-<label>Gender</label>
-<select name="Gender">
-<option value="Female">Female</option>
-<option value="Male">Male</option>
-</select>
-</div>
-
-<div class="row">
-<label>Age</label>
-<input type="number" name="Age" required>
-</div>
-
-<div class="row">
-<label>Pregnancies</label>
-<input type="number" name="Pregnancies">
-</div>
-
-<div class="row">
-<label>Glucose</label>
-<input type="number" name="Glucose" required>
-</div>
-
-<div class="row">
-<label>Blood Pressure</label>
-<input type="number" name="BloodPressure" required>
-</div>
-
-<div class="row">
-<label>Skin Thickness</label>
-<input type="number" name="SkinThickness" required>
-</div>
-
-<div class="row">
-<label>Insulin</label>
-<input type="number" name="Insulin" required>
-</div>
-
-<div class="row">
-<label>BMI</label>
-<input type="number" step="0.1" name="BMI" required>
-</div>
-
-<div class="row">
-<label>DPF</label>
-<input type="number" step="0.001" name="DPF" required>
-</div>
-
-<button type="submit">Predict</button>
-
-</form>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Diabetes Prediction</title>
+		<link rel="stylesheet" href="/static/style.css" />
+	</head>
+	<body>
+		<div class="container">
+			<header class="top-nav">
+				<a href="/info" class="field-info-link">Field Info</a>
+				<div class="top-right">
+				{% if session.get('username') %}
+					<p>Welcome, {{ session.get('username') }} — <a href="/logout">Logout</a></p>
+				{% else %}
+					<p><a href="/login">Login</a> | <a href="/register">Register</a></p>
+				{% endif %}
+				</div>
+			</header>
+			<h1>Diabetes Predictor</h1>
 
 
-{% if prediction %}
+			<form id="diabetes-form" method="POST" action="/predict">
+				<div class="form-row">
+					<label for="gender">Gender</label>
+					<select id="gender" name="gender">
+						<option value="Female">Female</option>
+						<option value="Male">Male</option>
+					</select>
+				</div>
 
-<div class="result-box {% if 'has diabetes' in prediction %}high{% else %}low{% endif %}">
-{{ prediction }}
-<br>
-Confidence: {{ prob }}%
-</div>
+				<div class="form-row" id="preg-group">
+					<label for="pregnancies">Pregnancies *</label>
+					<input type="number" step="1" min="0" id="pregnancies" name="pregnancies" />
+				</div>
 
-<div class="advice-box">
-<b>Health Advice:</b><br>
-{{ advice }}
-</div>
+				<div class="form-row">
+					<label for="glucose">Glucose *</label>
+					<input type="number" step="any" id="glucose" name="glucose" placeholder="e.g. 120" required />
+				</div>
 
-{% endif %}
+				<div class="form-row">
+					<label for="bloodpressure">Blood Pressure *</label>
+					<input type="number" step="any" id="bloodpressure" name="bloodpressure" placeholder="e.g. 80" required />
+				</div>
 
-</div>
+				<div class="form-row">
+					<label for="skinthickness">Skin Thickness *</label>
+					<input type="number" step="any" id="skinthickness" name="skinthickness" placeholder="e.g. 20" required />
+				</div>
 
-</div>
+				<div class="form-row">
+					<label for="insulin">Insulin *</label>
+					<input type="number" step="any" id="insulin" name="insulin" placeholder="e.g. 100" required />
+				</div>
 
-</body>
+				<div class="form-row">
+					<label for="bmi">BMI *</label>
+					<input type="number" step="any" id="bmi" name="bmi" placeholder="e.g. 25" required />
+				</div>
+
+				<div class="form-row">
+					<label for="dpf">Diabetes Pedigree Function *</label>
+					<input type="number" step="any" id="dpf" name="dpf" placeholder="e.g. 0.5" required />
+				</div>
+
+				<div class="form-row">
+					<label for="age">Age *</label>
+					<input type="number" step="1" min="0" id="age" name="age" required />
+				</div>
+
+				<div class="form-row buttons">
+					<button type="submit">Predict</button>
+				</div>
+
+				{% if result %}
+				<div class="result {{ 'safe' if result == 'No Diabetes' else 'risk' }}">
+    				{% if result == 'No Diabetes' %}
+        				You are unlikely to have diabetes
+    				{% else %}
+        				High chance of diabetes detected
+    				{% endif %}
+				</div>
+				{% endif %}
+			
+			</form>
+		</div>
+
+		<script src="/static/script.js"></script>
+	</body>
 </html>
+
